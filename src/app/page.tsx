@@ -12,7 +12,7 @@ export default function Home() {
             <div className="size-8 rounded-lg tech-gradient flex items-center justify-center">
               <Zap className="text-white size-5" />
             </div>
-            <span className="text-xl font-bold tracking-tight font-headline">InternLink AI</span>
+            <span className="text-xl font-bold tracking-tight font-headline">Your Intern</span>
           </div>
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
             <Link href="#features" className="hover:text-primary transition-colors">Features</Link>
@@ -39,7 +39,7 @@ export default function Home() {
               <span className="text-transparent bg-clip-text tech-gradient">Skills and Opportunity</span>
             </h1>
             <p className="text-lg text-muted-foreground md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
-              InternLink AI uses advanced machine learning to match your unique profile with top-tier internships. Get personalized recommendations and actionable skill-gap analysis.
+              Your Intern uses advanced machine learning to match your unique profile with top-tier internships. Get personalized recommendations and actionable skill-gap analysis.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
               <Link href="/apply" className="w-full sm:w-auto">
@@ -80,9 +80,9 @@ export default function Home() {
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
              <Zap className="text-primary size-5" />
-             <span className="font-bold">InternLink AI</span>
+             <span className="font-bold">Your Intern</span>
           </div>
-          <p className="text-sm text-muted-foreground">© 2024 InternLink AI. Built for the future of talent.</p>
+          <p className="text-sm text-muted-foreground">© 2024 Your Intern. Built for the future of talent.</p>
         </div>
       </footer>
     </div>

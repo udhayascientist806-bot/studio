@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'InternLink AI | Skill-Based Internship Recommendations',
+  title: 'Your Intern | AI-Powered Internship Recommendations',
   description: 'AI-powered internship matching system for modern students.',
 };
 
