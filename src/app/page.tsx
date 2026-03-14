@@ -6,7 +6,7 @@ export default function Home() {
   return (
     <div className="relative flex flex-col min-h-screen">
       {/* Navigation */}
-      <header className="fixed top-0 w-full z-50 border-b border-white/5 bg-background/50 backdrop-blur-xl">
+      <header className="fixed top-0 w-full z-50 bg-background/50 backdrop-blur-xl">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="size-8 rounded-lg tech-gradient flex items-center justify-center">
@@ -29,14 +29,13 @@ export default function Home() {
       <main className="flex-1 pt-32 pb-20">
         {/* Hero Section */}
         <section className="container mx-auto px-4 text-center relative">
-          <div className="hero-glow left-1/2 -translate-x-1/2 top-0" />
           <div className="max-w-3xl mx-auto space-y-8 animate-fade-in">
-            <Badge className="bg-primary/20 text-primary hover:bg-primary/30 border-primary/20 px-4 py-1 text-sm font-medium">
+            <Badge className="bg-primary/10 text-primary border-primary/20 px-4 py-1 text-sm font-medium">
               Next-Gen Career Matching
             </Badge>
             <h1 className="text-5xl md:text-7xl font-bold tracking-tighter leading-tight font-headline">
               Bridging the gap between <br />
-              <span className="text-transparent bg-clip-text tech-gradient">Skills and Opportunity</span>
+              Skills and Opportunity
             </h1>
             <p className="text-lg text-muted-foreground md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
               Your Intern uses advanced machine learning to match your unique profile with top-tier internships. Get personalized recommendations and actionable skill-gap analysis.
@@ -76,7 +75,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-white/5 bg-black/20 py-12">
+      <footer className="border-t border-black/5 bg-black/5 py-12">
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
              <Zap className="text-primary size-5" />
@@ -92,7 +91,7 @@ export default function Home() {
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
     <div className="glass-panel p-8 rounded-2xl space-y-4 hover:border-primary/30 transition-all duration-300">
-      <div className="size-12 rounded-xl bg-background flex items-center justify-center border border-white/5">
+      <div className="size-12 rounded-xl bg-background flex items-center justify-center border border-black/5">
         {icon}
       </div>
       <h3 className="text-xl font-bold font-headline">{title}</h3>
