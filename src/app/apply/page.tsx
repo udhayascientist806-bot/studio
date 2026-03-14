@@ -8,18 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Zap, ArrowLeft, Loader2, UploadCloud, X } from "lucide-react";
+import { Zap, ArrowLeft, X } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { extractResumeSkills } from "@/ai/flows/extract-resume-skills";
 
 export default function ApplyPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [isProcessing, setIsProcessing] = useState(false);
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
-  const [resumeText, setResumeText] = useState("");
 
   const handleAddSkill = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && skillInput.trim()) {
@@ -33,39 +30,6 @@ export default function ApplyPage() {
 
   const removeSkill = (skill: string) => {
     setSkills(skills.filter(s => s !== skill));
-  };
-
-  const handleProcessResume = async () => {
-    if (!resumeText.trim()) {
-      toast({
-        title: "Input required",
-        description: "Please paste your resume text first.",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsProcessing(true);
-    try {
-      const result = await extractResumeSkills({ resumeText });
-      if (result.skills) {
-        // Merge extracted skills with existing ones
-        const uniqueSkills = Array.from(new Set([...skills, ...result.skills]));
-        setSkills(uniqueSkills);
-        toast({
-          title: "Skills Extracted",
-          description: `Extracted ${result.skills.length} skills from your resume.`,
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Extraction Error",
-        description: "Could not process the resume text. Please enter skills manually.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsProcessing(false);
-    }
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -155,8 +119,8 @@ export default function ApplyPage() {
           <div className="space-y-6">
             <Card className="glass-panel border-black/5">
               <CardHeader>
-                <CardTitle>Skillset & Experience</CardTitle>
-                <CardDescription>Enter skills or paste your resume text.</CardDescription>
+                <CardTitle>Skillset</CardTitle>
+                <CardDescription>Add your technical and soft skills to improve matching accuracy.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
@@ -177,31 +141,6 @@ export default function ApplyPage() {
                     placeholder="Type skill and press Enter"
                     className="bg-background/50 mt-2"
                   />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="resume">Optional: Paste Resume Text for AI Extraction</Label>
-                  <Textarea 
-                    id="resume" 
-                    value={resumeText}
-                    onChange={(e) => setResumeText(e.target.value)}
-                    placeholder="Paste your professional summary, experiences, and skills here..." 
-                    className="bg-background/50 min-h-[120px] text-xs font-mono"
-                  />
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    className="w-full border-black/10 hover:bg-black/5"
-                    onClick={handleProcessResume}
-                    disabled={isProcessing}
-                  >
-                    {isProcessing ? (
-                      <Loader2 className="mr-2 size-4 animate-spin" />
-                    ) : (
-                      <UploadCloud className="mr-2 size-4" />
-                    )}
-                    Extract Skills via AI
-                  </Button>
                 </div>
               </CardContent>
             </Card>
