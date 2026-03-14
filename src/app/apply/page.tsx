@@ -36,6 +36,13 @@ export default function ApplyPage() {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     
+    // Include pending skill input if it exists
+    const finalSkills = [...skills];
+    const pendingSkill = skillInput.trim();
+    if (pendingSkill && !finalSkills.includes(pendingSkill)) {
+      finalSkills.push(pendingSkill);
+    }
+
     const rawInterests = formData.get("interests")?.toString() || "";
     const interests = rawInterests
       .split(",")
@@ -48,10 +55,10 @@ export default function ApplyPage() {
       cgpa: formData.get("cgpa")?.toString() || "",
       location: formData.get("location")?.toString() || "",
       interests: interests,
-      skills: skills
+      skills: finalSkills
     };
 
-    if (skills.length === 0) {
+    if (finalSkills.length === 0) {
       toast({
         title: "Skills Missing",
         description: "Please add at least one skill to get personalized recommendations.",
@@ -125,7 +132,7 @@ export default function ApplyPage() {
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <Label>Skills</Label>
-                  <div className="flex flex-wrap gap-2 min-h-[20px]">
+                  <div className="flex flex-wrap gap-2 mb-2">
                     {skills.map(skill => (
                       <Badge key={skill} variant="secondary" className="flex items-center gap-1">
                         {skill}
@@ -138,7 +145,7 @@ export default function ApplyPage() {
                     onChange={(e) => setSkillInput(e.target.value)}
                     onKeyDown={handleAddSkill}
                     placeholder="Type skill and press Enter"
-                    className="bg-background/50 mt-2"
+                    className="bg-background/50"
                   />
                 </div>
               </CardContent>
