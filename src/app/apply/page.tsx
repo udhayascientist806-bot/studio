@@ -120,13 +120,12 @@ export default function ApplyPage() {
             <Card className="glass-panel border-black/5">
               <CardHeader>
                 <CardTitle>Skillset</CardTitle>
-                <CardDescription>Add your technical and soft skills to improve matching accuracy.</CardDescription>
+                <CardDescription>Add your technical and soft skills below.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                   <Label>Skills</Label>
-                  <div className="flex flex-wrap gap-2 min-h-[40px] p-3 border border-input rounded-md bg-background/50">
-                    {skills.length === 0 && <span className="text-muted-foreground text-sm">Add skills below...</span>}
+                  <div className="flex flex-wrap gap-2 min-h-[20px]">
                     {skills.map(skill => (
                       <Badge key={skill} variant="secondary" className="flex items-center gap-1">
                         {skill}
