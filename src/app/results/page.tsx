@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { analyzeSkillGaps, AnalyzeSkillGapsOutput } from "@/ai/flows/analyze-skill-gaps";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { SettingsDialog } from "@/components/settings-dialog";
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -54,11 +55,15 @@ export default function ResultsPage() {
     setAnalysisResult(null);
     setAnalysisError(null);
 
+    // Check for user-provided API key
+    const customApiKey = localStorage.getItem("user_gemini_api_key") || undefined;
+
     try {
       const result = await analyzeSkillGaps({
         studentSkills: profile.skills || [],
         requiredSkills: match.requiredSkills,
-        internshipRole: match.role
+        internshipRole: match.role,
+        userApiKey: customApiKey
       });
       setAnalysisResult(result);
     } catch (error: any) {
@@ -91,7 +96,8 @@ export default function ResultsPage() {
           <h1 className="text-4xl font-bold font-headline">Recommended for {profile.name}</h1>
           <p className="text-muted-foreground">Based on your background and {profile.skills?.length || 0} identified skills.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-3">
+          <SettingsDialog />
           <Link href="/apply">
             <Button variant="outline" className="border-black/10 hover:bg-black/5">
               <RefreshCcw className="mr-2 size-4" /> Update Profile
@@ -151,13 +157,16 @@ export default function ResultsPage() {
                 <AlertTitle>Analysis Error</AlertTitle>
                 <AlertDescription>
                   {analysisError}
-                  <Button 
-                    variant="link" 
-                    className="p-0 h-auto text-destructive underline ml-2"
-                    onClick={() => selectedMatch && handleAnalyzeSkillGap(selectedMatch)}
-                  >
-                    Retry
-                  </Button>
+                  <div className="mt-4 flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => selectedMatch && handleAnalyzeSkillGap(selectedMatch)}
+                    >
+                      Retry Analysis
+                    </Button>
+                    <SettingsDialog />
+                  </div>
                 </AlertDescription>
               </Alert>
             ) : analysisResult ? (

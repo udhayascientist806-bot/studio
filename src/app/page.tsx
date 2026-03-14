@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Zap, Target, BarChart3, ShieldCheck } from "lucide-react";
+import { SettingsDialog } from "@/components/settings-dialog";
 
 export default function Home() {
   return (
@@ -18,11 +19,14 @@ export default function Home() {
             <Link href="#features" className="hover:text-primary transition-colors">Features</Link>
             <Link href="#how-it-works" className="hover:text-primary transition-colors">How it works</Link>
           </nav>
-          <Link href="/apply">
-            <Button variant="default" className="tech-gradient">
-              Get Started
-            </Button>
-          </Link>
+          <div className="flex items-center gap-3">
+            <SettingsDialog />
+            <Link href="/apply">
+              <Button variant="default" className="tech-gradient">
+                Get Started
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
