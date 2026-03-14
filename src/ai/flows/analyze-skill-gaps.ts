@@ -61,43 +61,41 @@ Then, based on the 'internshipRole' and the 'missingSkills', suggest specific an
 Finally, provide a concise 'analysisSummary' that briefly explains the key gaps and offers encouragement or general advice for skill development.`;
 
 export async function analyzeSkillGaps(input: AnalyzeSkillGapsInput): Promise<AnalyzeSkillGapsOutput> {
-  // Determine the API key to use (priority: custom key > environment variable)
   const apiKey = input.userApiKey?.trim() || process.env.GOOGLE_GENAI_API_KEY || process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
     throw new Error('Gemini API key is missing. Please configure it in Settings.');
   }
 
-  // Create a dynamic Genkit instance to ensure the correct API key is scoped for this request
-  const dynamicAi = genkit({
-    plugins: [googleAI({ apiKey })],
-  });
-
-  const dynamicPrompt = dynamicAi.definePrompt({
-    name: 'analyzeSkillGapsPromptDynamic',
-    model: 'googleai/gemini-1.5-flash',
-    input: {schema: AnalyzeSkillGapsInputSchema},
-    output: {schema: AnalyzeSkillGapsOutputSchema},
-    prompt: SYSTEM_PROMPT,
-  });
+  // Use a dynamic instance if a custom key is provided, otherwise use the global 'ai'
+  const targetAi = input.userApiKey?.trim() 
+    ? genkit({ plugins: [googleAI({ apiKey })] })
+    : ai;
 
   try {
-    const {output} = await dynamicPrompt(input);
+    const { output } = await targetAi.generate({
+      model: 'googleai/gemini-1.5-flash',
+      prompt: {
+        text: SYSTEM_PROMPT,
+        input: input,
+      },
+      output: { schema: AnalyzeSkillGapsOutputSchema },
+    });
+
     if (!output) {
       throw new Error('The AI was unable to generate a structured analysis. Please try again.');
     }
     return output;
   } catch (error: any) {
-    console.error('GenAI Error:', error);
-    // If the error is a 404 or NOT_FOUND, it might be the model alias
-    if (error.message?.includes('404') || error.message?.includes('NOT_FOUND')) {
-      throw new Error('The AI model could not be reached. Please check your API key permissions or try again in a moment.');
+    // Better error message for common API issues
+    if (error.message?.includes('404') || error.message?.includes('NOT_FOUND') || error.message?.includes('API_KEY_INVALID')) {
+      throw new Error('API Authentication Error: Please ensure your Gemini API key is correct and has access to the Gemini 1.5 Flash model.');
     }
     throw error;
   }
 }
 
-// Keeping the flow definition for compatibility with the Genkit ecosystem
+// Compatibility flow definition
 export const analyzeSkillGapsFlow = ai.defineFlow(
   {
     name: 'analyzeSkillGapsFlow',
