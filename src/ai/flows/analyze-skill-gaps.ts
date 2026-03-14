@@ -65,11 +65,11 @@ export async function analyzeSkillGaps(input: AnalyzeSkillGapsInput): Promise<An
   if (input.userApiKey) {
     const customAi = genkit({
       plugins: [googleAI({ apiKey: input.userApiKey })],
-      model: 'gemini-1.5-flash',
     });
 
     const customPrompt = customAi.definePrompt({
       name: 'analyzeSkillGapsPromptCustom',
+      model: 'googleai/gemini-1.5-flash',
       input: {schema: AnalyzeSkillGapsInputSchema},
       output: {schema: AnalyzeSkillGapsOutputSchema},
       prompt: SYSTEM_PROMPT,
@@ -86,6 +86,7 @@ export async function analyzeSkillGaps(input: AnalyzeSkillGapsInput): Promise<An
 
 const prompt = ai.definePrompt({
   name: 'analyzeSkillGapsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: AnalyzeSkillGapsInputSchema},
   output: {schema: AnalyzeSkillGapsOutputSchema},
   prompt: SYSTEM_PROMPT,
