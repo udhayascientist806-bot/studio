@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { InternshipCard } from "@/components/internship-card";
 import { matchStudentToInternships, MatchResult } from "@/lib/matching-engine";
-import { ArrowLeft, Sparkles, RefreshCcw, LayoutDashboard, BrainCircuit, AlertTriangle, Lightbulb, Loader2 } from "lucide-react";
+import { ArrowLeft, Sparkles, RefreshCcw, LayoutDashboard, BrainCircuit, AlertTriangle, Lightbulb, Loader2, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { analyzeSkillGaps, AnalyzeSkillGapsOutput } from "@/ai/flows/analyze-skill-gaps";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -20,6 +21,7 @@ export default function ResultsPage() {
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSkillGapsOutput | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   useEffect(() => {
     const savedProfile = sessionStorage.getItem("student_profile");
@@ -50,16 +52,18 @@ export default function ResultsPage() {
     setIsModalOpen(true);
     setIsAnalyzing(true);
     setAnalysisResult(null);
+    setAnalysisError(null);
 
     try {
       const result = await analyzeSkillGaps({
-        studentSkills: profile.skills,
+        studentSkills: profile.skills || [],
         requiredSkills: match.requiredSkills,
         internshipRole: match.role
       });
       setAnalysisResult(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Analysis failed", error);
+      setAnalysisError(error.message || "Failed to generate analysis. This may be due to a temporary service interruption. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -141,6 +145,21 @@ export default function ResultsPage() {
                 <Skeleton className="h-24 w-full bg-muted" />
                 <Skeleton className="h-24 w-full bg-muted" />
               </div>
+            ) : analysisError ? (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>Analysis Error</AlertTitle>
+                <AlertDescription>
+                  {analysisError}
+                  <Button 
+                    variant="link" 
+                    className="p-0 h-auto text-destructive underline ml-2"
+                    onClick={() => selectedMatch && handleAnalyzeSkillGap(selectedMatch)}
+                  >
+                    Retry
+                  </Button>
+                </AlertDescription>
+              </Alert>
             ) : analysisResult ? (
               <div className="space-y-6 animate-fade-in">
                 <div className="p-4 rounded-xl bg-primary/10 border border-primary/20">
@@ -185,7 +204,7 @@ export default function ResultsPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-center py-10 text-muted-foreground">Unable to generate analysis. Please try again.</p>
+              <p className="text-center py-10 text-muted-foreground">Initializing analysis...</p>
             )}
           </div>
           

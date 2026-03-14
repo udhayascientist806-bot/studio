@@ -48,11 +48,19 @@ const prompt = ai.definePrompt({
 
 Your task is to analyze the skill gap between a student's current abilities and the requirements for a specific internship role. Provide actionable insights to help the student improve their candidacy.
 
-Student's current skills: {{{studentSkills}}}
-Internship Role: {{{internshipRole}}}
-Required skills for the internship: {{{requiredSkills}}}
+Student's current skills: 
+{{#each studentSkills}}
+- {{this}}
+{{/each}}
 
-Carefully identify which skills from the 'Required skills for the internship' list are NOT present in the 'Student's current skills' list. These are the 'missingSkills'.
+Internship Role: {{{internshipRole}}}
+
+Required skills for the internship:
+{{#each requiredSkills}}
+- {{this}}
+{{/each}}
+
+Carefully identify which skills from the 'Required skills' list are NOT present in the 'Student's current skills' list. These are the 'missingSkills'.
 
 Then, based on the 'internshipRole' and the 'missingSkills', suggest specific and relevant skills that the student should learn or develop. These 'suggestedSkills' should be practical and directly address the identified gaps, aiming to make the student a stronger candidate for similar roles.
 
@@ -68,7 +76,7 @@ const analyzeSkillGapsFlow = ai.defineFlow(
   async input => {
     const {output} = await prompt(input);
     if (!output) {
-      throw new Error('Failed to get skill gap analysis output from the prompt.');
+      throw new Error('The AI was unable to generate a structured analysis. Please try again.');
     }
     return output;
   }
