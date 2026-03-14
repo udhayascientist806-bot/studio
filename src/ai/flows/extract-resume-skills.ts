@@ -28,22 +28,23 @@ const ExtractResumeSkillsOutputSchema = z.object({
 export type ExtractResumeSkillsOutput = z.infer<typeof ExtractResumeSkillsOutputSchema>;
 
 export async function extractResumeSkills(input: ExtractResumeSkillsInput): Promise<ExtractResumeSkillsOutput> {
-  return extractResumeSkillsFlow(input);
+  const {output} = await prompt(input);
+  if (!output) throw new Error('Failed to extract skills from resume.');
+  return output;
 }
 
 const prompt = ai.definePrompt({
   name: 'extractResumeSkillsPrompt',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: ExtractResumeSkillsInputSchema},
   output: {schema: ExtractResumeSkillsOutputSchema},
   prompt: `You are an expert resume parser.
 
 Your task is to carefully analyze the provided resume text and extract all relevant skills and professional experiences.
 
-For skills, provide a comprehensive list of both technical and soft skills. Avoid including general abilities that are not explicitly stated or implied as skills (e.g., 'team player' is an experience, 'teamwork' is a skill).
+For skills, provide a comprehensive list of both technical and soft skills.
 
-For experiences, summarize each significant professional experience, role, or achievement concisely. Focus on actionable items and quantifiable results where possible.
-
-Only output the requested JSON structure, nothing else.
+For experiences, summarize each significant professional experience, role, or achievement concisely.
 
 Resume Text:
 ---
@@ -52,14 +53,13 @@ Resume Text:
 `,
 });
 
-const extractResumeSkillsFlow = ai.defineFlow(
+export const extractResumeSkillsFlow = ai.defineFlow(
   {
     name: 'extractResumeSkillsFlow',
     inputSchema: ExtractResumeSkillsInputSchema,
     outputSchema: ExtractResumeSkillsOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    return extractResumeSkills(input);
   }
 );
