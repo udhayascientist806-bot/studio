@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Zap, ArrowLeft, Loader2, UploadCloud, X } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
@@ -70,25 +71,32 @@ export default function ApplyPage() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    
+    const rawInterests = formData.get("interests")?.toString() || "";
+    const interests = rawInterests
+      .split(",")
+      .map(i => i.trim())
+      .filter(i => i.length > 0);
+
     const data = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      cgpa: formData.get("cgpa"),
-      location: formData.get("location"),
-      interests: formData.get("interests")?.toString().split(",").map(i => i.trim()) || [],
+      name: formData.get("name")?.toString() || "User",
+      email: formData.get("email")?.toString() || "",
+      cgpa: formData.get("cgpa")?.toString() || "",
+      location: formData.get("location")?.toString() || "",
+      interests: interests,
       skills: skills
     };
 
     if (skills.length === 0) {
       toast({
-        title: "Wait!",
-        description: "Please provide at least one skill to get recommendations.",
+        title: "Skills Missing",
+        description: "Please add at least one skill to get personalized recommendations.",
         variant: "destructive"
       });
       return;
     }
 
-    // Save to session storage for results page to pick up (simulating backend handoff)
+    // Save to session storage for results page to pick up
     sessionStorage.setItem("student_profile", JSON.stringify(data));
     router.push("/results");
   };
@@ -96,14 +104,14 @@ export default function ApplyPage() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-4xl">
       <Link href="/">
-        <Button variant="ghost" className="mb-8 hover:bg-white/5">
+        <Button variant="ghost" className="mb-8 hover:bg-black/5">
           <ArrowLeft className="mr-2 size-4" /> Back to Home
         </Button>
       </Link>
 
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="size-12 rounded-2xl tech-gradient flex items-center justify-center shadow-lg shadow-primary/20">
+          <div className="size-12 rounded-2xl tech-gradient flex items-center justify-center shadow-lg shadow-black/10">
             <Zap className="text-white size-7" />
           </div>
           <div>
@@ -113,7 +121,7 @@ export default function ApplyPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="grid md:grid-cols-2 gap-6">
-          <Card className="glass-panel border-white/10">
+          <Card className="glass-panel border-black/5">
             <CardHeader>
               <CardTitle>Personal Details</CardTitle>
               <CardDescription>Academic and contact information.</CardDescription>
@@ -145,7 +153,7 @@ export default function ApplyPage() {
           </Card>
 
           <div className="space-y-6">
-            <Card className="glass-panel border-white/10">
+            <Card className="glass-panel border-black/5">
               <CardHeader>
                 <CardTitle>Skillset & Experience</CardTitle>
                 <CardDescription>Enter skills or paste your resume text.</CardDescription>
@@ -156,9 +164,9 @@ export default function ApplyPage() {
                   <div className="flex flex-wrap gap-2 min-h-[40px] p-3 border border-input rounded-md bg-background/50">
                     {skills.length === 0 && <span className="text-muted-foreground text-sm">Add skills below...</span>}
                     {skills.map(skill => (
-                      <Badge key={skill} className="bg-primary/20 text-primary border-primary/20 flex items-center gap-1">
+                      <Badge key={skill} variant="secondary" className="flex items-center gap-1">
                         {skill}
-                        <X className="size-3 cursor-pointer hover:text-white" onClick={() => removeSkill(skill)} />
+                        <X className="size-3 cursor-pointer hover:text-destructive" onClick={() => removeSkill(skill)} />
                       </Badge>
                     ))}
                   </div>
@@ -183,7 +191,7 @@ export default function ApplyPage() {
                   <Button 
                     type="button" 
                     variant="outline" 
-                    className="w-full border-primary/30 hover:bg-primary/10"
+                    className="w-full border-black/10 hover:bg-black/5"
                     onClick={handleProcessResume}
                     disabled={isProcessing}
                   >
@@ -198,20 +206,12 @@ export default function ApplyPage() {
               </CardContent>
             </Card>
 
-            <Button type="submit" size="lg" className="w-full tech-gradient shadow-xl shadow-primary/20 h-14 text-lg">
+            <Button type="submit" size="lg" className="w-full tech-gradient shadow-xl shadow-black/10 h-14 text-lg">
               Find My Recommendations
             </Button>
           </div>
         </form>
       </div>
     </div>
-  );
-}
-
-function Badge({ children, className }: { children: React.ReactNode, className?: string }) {
-  return (
-    <span className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-medium border ${className}`}>
-      {children}
-    </span>
   );
 }

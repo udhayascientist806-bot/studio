@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { InternshipCard } from "@/components/internship-card";
 import { matchStudentToInternships, MatchResult } from "@/lib/matching-engine";
-import { ArrowLeft, Sparkles, RefreshCcw, LayoutDashboard, BrainCircuit, AlertTriangle, Lightbulb } from "lucide-react";
+import { ArrowLeft, Sparkles, RefreshCcw, LayoutDashboard, BrainCircuit, AlertTriangle, Lightbulb, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { analyzeSkillGaps, AnalyzeSkillGapsOutput } from "@/ai/flows/analyze-skill-gaps";
@@ -19,6 +19,7 @@ export default function ResultsPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeSkillGapsOutput | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const savedProfile = sessionStorage.getItem("student_profile");
@@ -26,10 +27,22 @@ export default function ResultsPage() {
       router.push("/apply");
       return;
     }
-    const data = JSON.parse(savedProfile);
-    setProfile(data);
-    const matches = matchStudentToInternships(data.skills, data.interests, data.location);
-    setRecommendations(matches);
+    
+    try {
+      const data = JSON.parse(savedProfile);
+      setProfile(data);
+      const matches = matchStudentToInternships(
+        data.skills || [], 
+        data.interests || [], 
+        data.location || ""
+      );
+      setRecommendations(matches);
+    } catch (error) {
+      console.error("Failed to load profile data", error);
+      router.push("/apply");
+    } finally {
+      setIsLoading(false);
+    }
   }, [router]);
 
   const handleAnalyzeSkillGap = async (match: MatchResult) => {
@@ -52,6 +65,15 @@ export default function ResultsPage() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-32 flex flex-col items-center justify-center space-y-4">
+        <Loader2 className="size-12 animate-spin text-primary" />
+        <p className="text-muted-foreground animate-pulse font-medium">Curating your recommendations...</p>
+      </div>
+    );
+  }
+
   if (!profile) return null;
 
   return (
@@ -63,34 +85,43 @@ export default function ResultsPage() {
             <span className="text-sm font-bold uppercase tracking-widest">Dashboard</span>
           </div>
           <h1 className="text-4xl font-bold font-headline">Recommended for {profile.name}</h1>
-          <p className="text-muted-foreground">Based on your background and {profile.skills.length} identified skills.</p>
+          <p className="text-muted-foreground">Based on your background and {profile.skills?.length || 0} identified skills.</p>
         </div>
         <div className="flex gap-3">
           <Link href="/apply">
-            <Button variant="outline" className="border-white/10 hover:bg-white/5">
+            <Button variant="outline" className="border-black/10 hover:bg-black/5">
               <RefreshCcw className="mr-2 size-4" /> Update Profile
             </Button>
           </Link>
           <Link href="/">
-            <Button variant="ghost" className="hover:bg-white/5">
+            <Button variant="ghost" className="hover:bg-black/5">
               <ArrowLeft className="mr-2 size-4" /> Exit
             </Button>
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {recommendations.map((match, idx) => (
-          <InternshipCard 
-            key={match.id} 
-            match={match} 
-            onAnalyze={handleAnalyzeSkillGap}
-          />
-        ))}
-      </div>
+      {recommendations.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {recommendations.map((match) => (
+            <InternshipCard 
+              key={match.id} 
+              match={match} 
+              onAnalyze={handleAnalyzeSkillGap}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-20 bg-muted/30 rounded-3xl border border-dashed">
+          <p className="text-xl font-medium mb-4">No perfect matches found just yet.</p>
+          <Link href="/apply">
+            <Button variant="outline">Try adjusting your skills or location</Button>
+          </Link>
+        </div>
+      )}
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl glass-panel border-white/10 text-foreground">
+        <DialogContent className="max-w-2xl glass-panel border-black/10 text-foreground">
           <DialogHeader>
             <div className="flex items-center gap-2 mb-2">
                <div className="size-10 rounded-xl tech-gradient flex items-center justify-center">
@@ -140,12 +171,12 @@ export default function ResultsPage() {
                   </div>
 
                   <div className="space-y-3">
-                    <h4 className="text-sm font-bold uppercase tracking-wider text-secondary flex items-center gap-2">
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-primary flex items-center gap-2">
                       <Lightbulb className="size-4" /> Suggested for Growth
                     </h4>
                     <div className="flex flex-wrap gap-2">
                       {analysisResult.suggestedSkills.map(skill => (
-                        <span key={skill} className="px-3 py-1 bg-secondary/10 text-secondary border border-secondary/20 rounded-md text-xs font-medium">
+                        <span key={skill} className="px-3 py-1 bg-primary/10 text-primary border border-primary/20 rounded-md text-xs font-medium">
                           {skill}
                         </span>
                       ))}
