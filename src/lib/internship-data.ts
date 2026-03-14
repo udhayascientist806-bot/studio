@@ -41,6 +41,56 @@ export const internships: Internship[] = [
     description: "Automate infrastructure deployment and monitoring."
   },
   {
+    id: "15",
+    company: "Zoho Corporation",
+    role: "Software Developer Intern",
+    requiredSkills: ["Java", "C++", "Data Structures", "Algorithms", "SQL"],
+    location: "Chennai, Tamil Nadu",
+    duration: "6 Months",
+    stipend: "₹25,000/month",
+    description: "Work on world-class SaaS products used by millions of businesses globally."
+  },
+  {
+    id: "16",
+    company: "Freshworks",
+    role: "Product Engineering Intern",
+    requiredSkills: ["Ruby on Rails", "JavaScript", "React", "AWS", "Redis"],
+    location: "Chennai, Tamil Nadu",
+    duration: "6 Months",
+    stipend: "₹30,000/month",
+    description: "Build scalable customer engagement software for the modern enterprise."
+  },
+  {
+    id: "17",
+    company: "HCL Tech",
+    role: "Graduate Engineer Trainee",
+    requiredSkills: ["Python", "Java", "Cloud Computing", "Networking", "Linux"],
+    location: "Chennai, Tamil Nadu",
+    duration: "12 Months",
+    stipend: "₹22,000/month",
+    description: "Join our global infrastructure services team to manage large-scale IT environments."
+  },
+  {
+    id: "18",
+    company: "LTIMindtree",
+    role: "Full Stack Intern",
+    requiredSkills: ["Angular", "Spring Boot", "MySQL", "Docker", "Git"],
+    location: "Coimbatore, Tamil Nadu",
+    duration: "4 Months",
+    stipend: "₹18,000/month",
+    description: "Developing enterprise-grade applications for global clients in our Coimbatore delivery center."
+  },
+  {
+    id: "19",
+    company: "TVS Motor Company",
+    role: "Embedded Systems Intern",
+    requiredSkills: ["C", "Embedded C", "Microcontrollers", "RTOS", "IoT"],
+    location: "Hosur, Tamil Nadu",
+    duration: "6 Months",
+    stipend: "₹20,000/month",
+    description: "Research and development in smart mobility and electric vehicle dashboards."
+  },
+  {
     id: "9",
     company: "Zomato Tech",
     role: "Software Engineering Intern",
